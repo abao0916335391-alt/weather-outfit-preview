@@ -1,5 +1,6 @@
+:root { --bg: #ffffff; background: var(--bg); min-height: 100%; }
+:root[data-theme="dark"] { --bg: #08090c; }
 .b {
-  --bg: #ffffff;
   --text-1: #0b0c10;
   --text-2: #4a4f5c;
   --text-3: #6b7080;
@@ -30,7 +31,6 @@
 }
 [data-theme="dark"] .b {
   color-scheme: dark;
-  --bg: #08090c;
   --text-1: #f4f5f7;
   --text-2: #b4b9c6;
   --text-3: #8a90a0;
@@ -66,12 +66,11 @@
 .b :focus-visible { outline: 2px solid var(--accent-violet); outline-offset: 2px; }
 .b .location-status { margin-bottom: 8px; font-size: 12px; color: var(--text-2); }
 
-.b .orbs { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.b .orbs { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
 .b .orbs i { position: absolute; width: 300px; aspect-ratio: 1; border-radius: 50%; filter: blur(80px); opacity: var(--orb-opacity); }
 .b .orbs i:nth-child(1) { width: 320px; top: 0; right: -75px; background: var(--orb-violet); }
 .b .orbs i:nth-child(2) { top: 30%; right: -85px; background: var(--orb-orange); }
 .b .orbs i:nth-child(3) { bottom: -10px; left: -40px; background: var(--orb-ice); }
-.b[data-full-capture] .orbs { position: absolute; }
 
 .bento { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .b .glass {
@@ -91,7 +90,7 @@
 .b .hero, .b .outfit, .b .lucky { grid-column: 1 / -1; }
 .b h1 { font-size: 26px; }
 .b h2 { font-size: 16px; }
-.b .temp { font-size: 150px; line-height: 1; letter-spacing: -.05em; margin-block: 4px; }
+.b .temp { --temperature-size: 150px; min-height: var(--temperature-size); display: flex; align-items: center; font-size: var(--temperature-size); line-height: 1; letter-spacing: -.05em; margin-block: 4px; }
 .b .temp .degrees { margin-inline-start: 0; }
 .b .readout, .b .layers li > span, .b .sky > span, .b .moisture { color: var(--text-2); }
 .b time, .b small, .b code, .b .readout .mono { font-size: 12px; }
@@ -118,7 +117,7 @@
   .b .glass { padding: 24px; }
   .b .hero, .b .sky, .b .moisture, .b .outfit, .b .lucky { grid-column: span 2; }
   .b .hero { grid-row: span 2; }
-  .b .temp { font-size: 168px; }
+  .b .temp { --temperature-size: 168px; }
   .b h1 { font-size: 28px; }
   .b h2 { font-size: 17px; }
   .b .moisture b { font-size: 28px; }
@@ -129,7 +128,7 @@
   .bento { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 20px; }
   .b .hero, .b .sky, .b .moisture { grid-column: span 3; }
   .b .outfit { grid-column: span 4; }
-  .b .temp { font-size: 200px; }
+  .b .temp { --temperature-size: 200px; }
   .b h1 { font-size: 32px; }
   .b h2 { font-size: 18px; }
   .b .moisture b { font-size: 30px; }
@@ -169,6 +168,8 @@ code { display: block; }
 .toolbar select { flex: 1; min-width: 0; }
 .b .location-status { font-size: 12px; min-height: 20px; margin-bottom: 12px; }
 .b .temp { overflow: hidden; }
+.b:not([data-temperature]) .temp { font-size: 48px; font-weight: 500; line-height: 1.25; letter-spacing: 0; color: var(--text-2); }
+.b:not([data-temperature]) .temp .degrees { display: none; }
 .b .readout { font-size: 13px; }
 .b .sky { column-gap: 4px; }
 .b .sky strong { font-size: 15px; }
@@ -195,3 +196,7 @@ body[data-state="loading"] #temperature { opacity: .5; }
   .b .sky,.b .moisture { grid-column: 4 / 7; }
   .b .lucky { grid-column: span 2; }
 }
+
+.toolbar input { flex: 1; min-width: 0; width: 0; min-height: 44px; border: 1px solid var(--divider); border-radius: 14px; padding: 8px 12px; color: var(--text-1); background: var(--glass-fallback); font: inherit; }
+.toolbar label, .toolbar button { flex-shrink: 0; }
+#search-status:empty { display: none; }

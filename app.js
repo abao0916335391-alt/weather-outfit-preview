@@ -1,6 +1,12 @@
 ﻿const cities = {
   shanghai: { name: '上海', lat: 31.2304, lon: 121.4737 },
   beijing: { name: '北京', lat: 39.9042, lon: 116.4074 },
+  urumqi: { name: '烏魯木齊', lat: 43.80096, lon: 87.60046 },
+  lhasa: { name: '拉薩', lat: 29.652, lon: 91.17211 },
+  chengdu: { name: '成都', lat: 30.66667, lon: 104.06667 },
+  guangzhou: { name: '廣州', lat: 23.11667, lon: 113.25 },
+  harbin: { name: '哈爾濱', lat: 45.75, lon: 126.65 },
+  haikou: { name: '海口', lat: 20.03421, lon: 110.34651 },
   taipei: { name: '台北', lat: 25.033, lon: 121.5654 },
   hongkong: { name: '香港', lat: 22.3193, lon: 114.1694 },
   tokyo: { name: '東京', lat: 35.6762, lon: 139.6503 },
@@ -18,8 +24,8 @@ const clock = date => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Shangha
 let current = cities.shanghai;
 let request;
 let locationAttempt = 0;
-const canUseLocalProxy = ['http:', 'https:'].includes(location.protocol)
-  && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+let searchRequest;
+let searchResults = [];
 
 function calendar() {
   const now = new Date();
@@ -47,20 +53,6 @@ function calendar() {
     return block;
   }));
   set('#date', new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric', weekday: 'short' }).format(now));
-}
-
-function condition(symbol = '') {
-  if (symbol.includes('thunder')) return '雷雨';
-  if (symbol.includes('sleet')) return '雨夾雪';
-  if (symbol.includes('snow')) return symbol.includes('heavy') ? '大雪' : '降雪';
-  if (symbol.includes('rain')) return symbol.includes('heavy') ? '大雨' : symbol.includes('light') ? '小雨' : '有雨';
-  if (symbol.includes('fog')) return '有霧';
-  return ({ clearsky: '晴朗', fair: '晴時多雲', partlycloudy: '多雲', cloudy: '陰天' })[symbol.split('_')[0]] || '天氣預報';
-}
-
-function apparent(temperature, humidity, wind) {
-  const vapor = humidity / 100 * 6.105 * Math.exp(17.27 * temperature / (237.7 + temperature));
-  return temperature + .33 * vapor - .7 * wind - 4;
 }
 
 function outfit(temperature, wet, wind, range) {
@@ -99,10 +91,10 @@ function outfit(temperature, wet, wind, range) {
 }
 
 function chart(points) {
-  const temperatures = points.map(point => point.data.instant.details.air_temperature);
+  const temperatures = points.map(point => point.temperature);
   const low = Math.min(...temperatures) - 1;
   const high = Math.max(...temperatures) + 1;
-  const coords = temperatures.map((temperature, index) => [12 + index / (points.length - 1) * 576, 100 - (temperature - low) / (high - low) * 80]);
+  const coords = temperatures.map((temperature, index) => [12 + index / (Math.max(1, points.length - 1)) * 576, 100 - (temperature - low) / (high - low) * 80]);
   $('#chart').innerHTML = '<path class="chart-grid" d="M12 20H588M12 60H588M12 100H588"/><path class="chart-line" d="' + coords.map(([x,y], index) => (index ? 'L' : 'M') + x + ' ' + y).join(' ') + '"/><circle class="chart-point" cx="' + coords[0][0] + '" cy="' + coords[0][1] + '" r="4"/>';
   $('#chart').setAttribute('aria-label', '未來 24 小時溫度，最低 ' + Math.min(...temperatures) + ' 度，最高 ' + Math.max(...temperatures) + ' 度');
   $('#chart-labels').replaceChildren(...[0, Math.floor(points.length / 2), points.length - 1].map(index => {
@@ -132,60 +124,97 @@ async function load(city) {
   $('#chart').setAttribute('aria-label', '目前無溫度預報');
   set('#summary', '取得天氣資料後，這裡會顯示穿搭建議。');
   delete document.body.dataset.temperature;
-  if (!canUseLocalProxy) {
-    set('#status', '目前無法取得即時天氣。您仍可切換城市、主題或查看今日幸運色。');
-    document.body.dataset.state = 'unavailable';
-    $('main').setAttribute('aria-busy', 'false');
-    return;
-  }
+  delete document.body.dataset.source;
+  delete document.body.dataset.cache;
+  set('#active-source', '目前資料來源：尚未取得');
+  $('#visual-credit').hidden = true;
   set('#status', '正在載入' + city.name + '天氣…');
   try {
-    const endpoint = new URL('./api/weather', document.baseURI);
-    endpoint.search = new URLSearchParams({ lat: city.lat, lon: city.lon });
-    const response = await fetch(endpoint, { signal: AbortSignal.any([active.signal, AbortSignal.timeout(30000)]) });
-    if (!response.ok) throw new Error('Weather service unavailable');
-    const data = await response.json();
+    const data = await WeatherService.load(city, active.signal, reason => {
+      if (active !== request) return;
+      set('#status', 'Open-Meteo 暫時無法使用（' + reason + '），正在嘗試 Visual Crossing 備援…');
+      set('#active-source', '目前資料來源：尚未取得 · 嘗試 Visual Crossing 備援');
+      $('#visual-credit').hidden = false;
+    });
     if (active !== request) return;
-    const series = data.properties.timeseries;
-    const now = Date.now();
-    const nearest = series.reduce((best, point) => Math.abs(Date.parse(point.time) - now) < Math.abs(Date.parse(best.time) - now) ? point : best);
-    const points = series.filter(point => Date.parse(point.time) >= Date.parse(nearest.time) && Date.parse(point.time) <= Date.parse(nearest.time) + 86400000);
-    const detail = nearest.data.instant.details;
-    const next = nearest.data.next_1_hours || nearest.data.next_6_hours || nearest.data.next_12_hours;
-    const chance = next?.details.probability_of_precipitation;
-    const amount = next?.details.precipitation_amount;
-    const symbol = next?.summary.symbol_code;
-    const temperature = detail.air_temperature;
-    const values = points.map(point => point.data.instant.details.air_temperature);
+    const { temperature, feels, wind, humidity, chance, amount, points } = data;
+    const values = points.map(point => point.temperature);
+    const high = Math.max(...values), low = Math.min(...values);
     set('#temperature', Math.round(temperature));
-    set('#feels', Math.round(apparent(temperature, detail.relative_humidity, detail.wind_speed)) + '°');
-    set('#range', 'H ' + Math.round(Math.max(...values)) + '° / L ' + Math.round(Math.min(...values)) + '°');
-    set('#condition', condition(symbol));
-    set('#wind', detail.wind_speed.toFixed(1) + ' m/s');
-    set('#humidity', Math.round(detail.relative_humidity) + '%');
+    set('#feels', Math.round(feels) + '°');
+    set('#range', 'H ' + Math.round(high) + '° / L ' + Math.round(low) + '°');
+    set('#condition', data.condition);
+    set('#wind', wind.toFixed(1) + ' m/s');
+    set('#humidity', Math.round(humidity) + '%');
     set('#rain-label', chance == null ? '雨量' : '降雨');
     set('#rain', chance == null ? amount == null ? '—' : amount + ' mm' : Math.round(chance) + '%');
-    outfit(apparent(temperature, detail.relative_humidity, detail.wind_speed), (chance ?? 0) >= 40 || (amount ?? 0) > .1 || /rain|sleet|snow/.test(symbol || ''), detail.wind_speed, Math.max(...values) - Math.min(...values));
+    outfit(feels, data.wet, wind, high - low);
     chart(points);
-    set('#updated', clock(new Date()));
-    set('#status', 'MET Norway · 預報 ' + clock(new Date(nearest.time)) + ' · 高低溫為未來 24 小時');
+    set('#updated', clock(new Date(data.savedAt)));
+    const source = WeatherService.names[data.source];
+    set('#active-source', '目前資料來源：' + source + (data.source === 'visualcrossing' ? '（備援）' : ''));
+    $('#visual-credit').hidden = data.source !== 'visualcrossing';
+    set('#status', (data.cache ? '快取命中 · 30 分鐘內沿用 · ' : data.fallbackReason ? 'Open-Meteo 無法使用，已切換備援 · ' : '') + source + ' · 資料時間 ' + clock(new Date(data.time)) + ' · 高低溫為未來 24 小時');
     document.body.dataset.state = 'ready';
+    document.body.dataset.source = data.source;
+    document.body.dataset.cache = data.cache ? 'hit' : 'miss';
     document.body.dataset.temperature = temperature;
     calendar();
   } catch (error) {
-    if (active !== request || error.name === 'AbortError') return;
+    if (active !== request || active.signal.aborted) return;
     document.body.dataset.state = 'error';
-    set('#status', '目前無法取得即時天氣。若已啟動本機代理，請確認連線後按「更新天氣」重試。');
+    set('#active-source', '目前資料來源：無可用資料 · 主源及備援皆失敗');
+    set('#status', '目前無法取得天氣。' + error.message + '。請稍後重試，或搜尋／選擇其他城市。');
   } finally {
     if (active === request) $('main').setAttribute('aria-busy', 'false');
   }
 }
-$('#city-select').addEventListener('change', event => { locationAttempt++; load(cities[event.target.value]); });
+function cancelSearch() { searchRequest?.abort(); searchRequest = null; }
+$('#city-select').addEventListener('change', event => {
+  locationAttempt++; cancelSearch(); $('#search-results-group').hidden = true;
+  set('#search-status', ''); load(cities[event.target.value]);
+});
+$('#city-search-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const name = $('#city-search').value.trim();
+  if (name.length < 2) return set('#search-status', '請輸入至少兩個字的城市名。');
+  locationAttempt++; cancelSearch();
+  const active = new AbortController(); searchRequest = active;
+  $('#search-results-group').hidden = true;
+  set('#search-status', '正在搜尋城市…');
+  try {
+    const data = await CitySearch.search(name, active.signal);
+    if (active !== searchRequest) return;
+    searchResults = data.results;
+    if (!searchResults.length) return set('#search-status', '找不到城市，請試完整名稱或拼音；也可用下方選單。');
+    $('#search-results').replaceChildren(...searchResults.map((place, i) => {
+      const option = document.createElement('option'); option.value = i;
+      option.dataset.place = JSON.stringify({ name: place.name, admin1: place.admin1, admin2: place.admin2, lat: place.latitude, lon: place.longitude, isUrban: place.isUrban, feature: place.feature_code });
+      option.textContent = [place.name, place.admin1, place.admin2, place.country].filter(Boolean).join(' · ') + '（人口 ' + (place.population ? place.population.toLocaleString('zh-TW') : '未提供') + '）';
+      return option;
+    }));
+    $('#search-results-group').hidden = false;
+    set('#search-status', '找到 ' + searchResults.length + ' 筆，優先同名省會／市區，再依人口排序；可依省份切換。' + (data.partial ? '（部分查詢失敗，結果可能不完整）' : ''));
+    chooseResult(0);
+  } catch (error) {
+    if (active !== searchRequest || active.signal.aborted) return;
+    set('#search-status', '城市搜尋失敗（' + error.message + '），請稍後再試或使用下方城市選單。');
+  }
+});
+function chooseResult(index) {
+  const place = searchResults[index];
+  if (!place) return;
+  locationAttempt++;
+  $('#city-select').value = '';
+  load({ name: place.name, lat: place.latitude, lon: place.longitude });
+}
+$('#search-results').addEventListener('change', event => chooseResult(Number(event.target.value)));
 $('#refresh').addEventListener('click', () => load(current));
 $('#locate').addEventListener('click', () => {
+  cancelSearch();
   const attempt = ++locationAttempt;
   set('#status', '正在取得定位…');
-  const failed = () => { if (attempt === locationAttempt) set('#status', '定位未取得，請從城市選單選擇，預設為上海'); };
+  const failed = () => { if (attempt === locationAttempt) set('#status', '定位未取得，請搜尋城市或從城市選單選擇。'); };
   if (!navigator.geolocation) return failed();
   navigator.geolocation.getCurrentPosition(position => {
     if (attempt !== locationAttempt) return;
