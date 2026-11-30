@@ -11,6 +11,8 @@
 <script defer src="vendor/lunar.js"></script>
 <script defer src="weather.js"></script>
 <script defer src="city-search.js"></script>
+<script defer src="regions.js"></script>
+<script defer src="region-picker.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body class="b">
@@ -22,6 +24,7 @@
 <form id="city-search-form" class="toolbar search-form" role="search"><label for="city-search">找城市</label><input id="city-search" type="search" placeholder="輸入中文城市名" required minlength="2" maxlength="80" autocomplete="off"><button type="submit">搜尋</button></form>
 <p id="search-status" class="location-status" role="status"></p>
 <div id="search-results-group" class="toolbar" hidden><label for="search-results">地點</label><select id="search-results" aria-label="依省份選擇搜尋結果"></select></div>
+<div class="toolbar region-controls"><div><label for="province-select">省級行政區</label><select id="province-select" aria-label="選擇省級行政區"></select></div><div><label for="region-city-select">城市／區域</label><select id="region-city-select" aria-label="選擇城市或次級區域"></select></div></div>
 <div class="toolbar"><label for="city-select">城市</label><select id="city-select"><option value="" disabled>搜尋／定位結果</option><option value="shanghai" selected>上海</option><option value="beijing">北京</option><option value="urumqi">烏魯木齊</option><option value="lhasa">拉薩</option><option value="chengdu">成都</option><option value="guangzhou">廣州</option><option value="harbin">哈爾濱</option><option value="haikou">海口（海南）</option><option value="taipei">台北</option><option value="hongkong">香港</option><option value="tokyo">東京</option></select><button id="refresh">更新天氣</button></div>
 <p id="status" class="location-status" role="status">正在載入上海天氣…</p>
 <p id="active-source" class="location-status" role="status">目前資料來源：尚未取得</p>

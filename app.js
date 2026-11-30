@@ -112,6 +112,8 @@ async function load(city) {
   document.body.dataset.state = 'loading';
   $('main').setAttribute('aria-busy', 'true');
   set('#city', city.name);
+  RegionPicker.sync(city);
+  if (!$('#city-select').value) $('#city-select option[value=""]').textContent = city.name + '（目前城市）';
   for (const field of ['temperature', 'feels', 'condition', 'wind', 'humidity', 'rain', 'updated']) {
     set('#' + field, '—');
   }
@@ -206,7 +208,7 @@ function chooseResult(index) {
   if (!place) return;
   locationAttempt++;
   $('#city-select').value = '';
-  load({ name: place.name, lat: place.latitude, lon: place.longitude });
+  load({ name: place.name, lat: place.latitude, lon: place.longitude, admin1: place.admin1, country_code: place.country_code });
 }
 $('#search-results').addEventListener('change', event => chooseResult(Number(event.target.value)));
 $('#refresh').addEventListener('click', () => load(current));
@@ -218,8 +220,28 @@ $('#locate').addEventListener('click', () => {
   if (!navigator.geolocation) return failed();
   navigator.geolocation.getCurrentPosition(position => {
     if (attempt !== locationAttempt) return;
+    $('#search-results-group').hidden = true;
+    $('#city-select').value = '';
+    set('#search-status', '');
+    const { latitude: lat, longitude: lon } = position.coords;
+    const nearby = RegionsData.provinces.flatMap(province => province.cities)
+      .map(city => ({ name: city.name, distance: Math.hypot((lat - city.lat) * 111, (lon - city.lon) * 111 * Math.cos(lat * Math.PI / 180)) }))
+      .sort((a, b) => a.distance - b.distance)[0];
+    $('#city-search').value = nearby?.distance < 25 ? nearby.name : '';
     load({ name: '目前位置', lat: position.coords.latitude, lon: position.coords.longitude });
   }, failed, { timeout: 10000, maximumAge: 300000 });
+});
+RegionPicker.init(city => {
+  locationAttempt++;
+  cancelSearch();
+  $('#search-results-group').hidden = true;
+  $('#search-results').replaceChildren();
+  searchResults = [];
+  set('#search-status', '');
+  $('#city-search').value = city.name;
+  const quick = Object.entries(cities).find(([,entry]) => CitySearch.normalize(entry.name) === CitySearch.normalize(city.name).replace(/市$/, ''));
+  $('#city-select').value = quick?.[0] || '';
+  load(city);
 });
 calendar();
 load(current);

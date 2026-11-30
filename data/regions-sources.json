@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-11-30T08:18:17.410548+00:00",
+  "provinceCount": 34,
+  "cityCount": 499,
+  "administrativeSnapshot": "modood 2023-06-30; GeoNames daily export fetched for this build",
+  "notes": [
+    "Representative seats where available, otherwise administrative representative centers; WGS84.",
+    "Mainland includes 333 prefecture units, 86 municipality districts/counties, and 32 province-direct county units.",
+    "Taiwan 22 cities/counties; Hong Kong 18 districts; Macau 8 parish/reclaimed-land areas.",
+    "These are weather-selection groups, not a boundary map."
+  ],
+  "sources": [
+    {
+      "file": "pc-code.json",
+      "url": "https://raw.githubusercontent.com/modood/Administrative-divisions-of-China/master/dist/pc-code.json",
+      "license": "WTFPL-2.0",
+      "sha256": "809d72fa8f1eca68a6843618ab95a6819f6f42a37ee2d97c573fc5c26d9ad9bd"
+    },
+    {
+      "file": "modood-LICENSE",
+      "url": "https://raw.githubusercontent.com/modood/Administrative-divisions-of-China/master/LICENSE",
+      "license": "WTFPL-2.0",
+      "sha256": "ee820ff0db4ce628569e0975ac27dc926052a9f85d102b101edb104311ef4d90"
+    },
+    {
+      "file": "CN.zip",
+      "url": "https://download.geonames.org/export/dump/CN.zip",
+      "license": "CC BY 4.0",
+      "sha256": "4d87dbb61b4dabb22b47c020befb9ca434bc7249a6f473a0794288cf1679a7b3"
+    },
+    {
+      "file": "HK.zip",
+      "url": "https://download.geonames.org/export/dump/HK.zip",
+      "license": "CC BY 4.0",
+      "sha256": "a13baa68ff4d238fa7ac96278f9acf5f85c317ba202737a11b0898f62b50f8e5"
+    },
+    {
+      "file": "MO.zip",
+      "url": "https://download.geonames.org/export/dump/MO.zip",
+      "license": "CC BY 4.0",
+      "sha256": "d2c5f4025762a1ece1220a9ce92f555709de55d9f81100bfdbe4e0724fc7d921"
+    },
+    {
+      "file": "TW.zip",
+      "url": "https://download.geonames.org/export/dump/TW.zip",
+      "license": "CC BY 4.0",
+      "sha256": "7820b6ac336f5423b2e5a52e8d015e7d05c3c768a40ada07cd70f967bdea505e"
+    },
+    {
+      "file": "Q5103019.json",
+      "url": "https://www.wikidata.org/wiki/Special:EntityData/Q5103019.json",
+      "license": "CC0",
+      "sha256": "06fc1e557dc26ae7dcd618fb3bae62c3f85e2dd61dc11dfbc53043f4b6b5e405"
+    },
+    {
+      "file": "Q10930847.json",
+      "url": "https://www.wikidata.org/wiki/Special:EntityData/Q10930847.json",
+      "license": "CC0",
+      "sha256": "15eadc38509158cb564938fbb3ad70728d12a7d093ff337a8f4488747454aa1a"
+    },
+    {
+      "file": "Q18651998.json",
+      "url": "https://www.wikidata.org/wiki/Special:EntityData/Q18651998.json",
+      "license": "CC0",
+      "sha256": "89337e9cabce718f176bf25523c87b42df5132f01506d3b3b172f70cb6253ce4"
+    },
+    {
+      "file": "Q105300298.json",
+      "url": "https://www.wikidata.org/wiki/Special:EntityData/Q105300298.json",
+      "license": "CC0",
+      "sha256": "1999586fc8b7e6499d8f67637038d79926642fca3e9a027227e3163d5bfe2b55"
+    },
+    {
+      "file": "Q116265658.json",
+      "url": "https://www.wikidata.org/wiki/Special:EntityData/Q116265658.json",
+      "license": "CC0",
+      "sha256": "a129bddf1d76eaaafa2df6339519ecfde667d257effdc1c37989f69ca034deb6"
+    }
+  ]
+}

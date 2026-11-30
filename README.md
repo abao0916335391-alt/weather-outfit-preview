@@ -22,6 +22,26 @@
 
 日期、五行及曲線時間標籤固定採 Asia/Shanghai；五行取民用日期的日干，僅供參考。定位／搜尋不會改變五行採用的時區。
 
+## 省級行政區 → 城市／次級區域（本機靜態清單）
+
+`regions.js` 內含 **34 個省級群組、499 筆城市／次級區域**：23 省（含台灣群組）、5 自治區、4 直轄市、香港與澳門。資料依使用者指定的選城層級整理，並非邊界地圖。選擇省份後載入該省第一筆，再可切換第二層；選單不呼叫地理編碼服務，直接將本機座標傳給既有 Open-Meteo 主源／Visual Crossing 備援與 30 分鐘快取。
+
+499 筆包括大陸 333 個地級單位（含自治州／地區／盟）、86 個直轄市區縣、32 個省直轄縣級單位；台灣 22 個縣市、香港 18 區、澳門 8 個堂區／填海區。原 11 城快捷選單與上海預設座標保留；整座直轄市、較細的搜尋地點、定位，以及東京等清單外地點會以「目前城市／搜尋／定位」項目顯示，不擅自把原天氣座標換成附近行政區中心。
+
+搜尋回傳後同步省市選單；手選省市則隱藏過去搜尋結果並更新搜尋框，避免顯示過期選擇。手機兩層 select 高度至少 48px，長地名受容器寬度限制。
+定位成功後，搜尋框同步為本機清單中 25 公里內最近的城市／區域名稱，找不到則清空，天氣仍使用原定位座標。
+
+免費公開資料來源與授權：
+
+- 名稱／代碼：[modood/Administrative-divisions-of-China](https://github.com/modood/Administrative-divisions-of-China)，**WTFPL-2.0**；2023-06-30 行政資料快照。保留其 31 組、451 筆第二層整理結果；這是固定快照，不宣稱隨行政異動自動更新。
+- **494 筆座標**與港澳台次級區域：[GeoNames 國別匯出](https://download.geonames.org/export/dump/)，**CC BY 4.0**（[官方格式與授權](https://download.geonames.org/export/dump/readme.txt)）。採 WGS84，優先使用城市／區域駐地，缺少駐地時使用行政區代表中心；不是精確到門牌的定位。
+- **5 筆補充座標**（鐵門關、雙河、可克達拉、新星、白楊）：Wikidata 的 P625，**CC0**（[授權說明](https://www.wikidata.org/wiki/Wikidata:Licensing)）。對應項目 Q5103019、Q10930847、Q18651998、Q105300298、Q116265658。
+- `data/regions-sources.json` 保存來源 URL、下載檔 SHA-256、擷取時間、資料快照與筆數；`data/regions-LICENSE.txt` 保存署名與行政資料完整授權。未新增金鑰、收費或廣告。
+
+`python build-regions.py` 可重建靜態檔；原始下載快取位於系統 TEMP/weather-region-sources。重建會寫入資料檔，應先評估是否需要更新來源快照；一般使用網頁不會執行建置或外部資料下載。
+
+標準驗證：`node verify-regions.mjs`，詳見 [docs/verify.md](docs/verify.md)。完整執行輸出寫入專案根目錄 `regions-evidence.txt`；資料與代表城市 URL 記錄於 `screenshots/fix-regions-results.json`。
+
 ## 署名與官方文件
 
 - 天氣資料：Open-Meteo（CC BY 4.0）：https://open-meteo.com/
